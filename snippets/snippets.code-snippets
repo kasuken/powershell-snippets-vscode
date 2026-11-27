@@ -2,28 +2,28 @@
   "Condition statement": {
     "prefix": "cond",
     "body": [
-      "$1 { $0; break }"
+      "${1:1} { $0; break }"
     ],
     "description": "Switch condition statement"
   },
   "Condition single quoted string statement": {
     "prefix": "condsqstr",
     "body": [
-      "'$1' { $0; break }"
+      "'${1:value}' { $0; break }"
     ],
     "description": "Switch condition single quoted string statement"
   },
   "Condition double quoted string statement": {
     "prefix": "conddqstr",
     "body": [
-      "\"$1\" { $0; break }"
+      "\"${1:value}\" { $0; break }"
     ],
     "description": "Switch condition double quoted string statement"
   },
   "Condition expression statement": {
     "prefix": "condexpr",
     "body": [
-      "{$1} { $0; break }"
+      "{ ${1:\\$_ -eq 'value'} } { $0; break }"
     ],
     "description": "Switch condition expression statement"
   },
@@ -32,7 +32,7 @@
     "body": [
       "do {",
       "\t$0",
-      "} while (${1:expression});"
+      "} while (${1:\\$false})"
     ],
     "description": "Do...while loop"
   },
@@ -41,7 +41,7 @@
     "body": [
       "do {",
       "\t$0",
-      "} until (${1:expression});"
+      "} until (${1:\\$true})"
     ],
     "description": "Do...until loop"
   },
@@ -57,7 +57,7 @@
   "ElseIf statement": {
     "prefix": "elseif",
     "body": [
-      "elseif (${1:expression}) {",
+      "elseif (${1:\\$condition}) {",
       "\t$0",
       "}"
     ],
@@ -84,7 +84,7 @@
   "If statement": {
     "prefix": "if",
     "body": [
-      "if (${1:expression}) {",
+      "if (${1:\\$condition}) {",
       "\t$0",
       "}"
     ],
@@ -102,9 +102,9 @@
   "Switch statement": {
     "prefix": "switch",
     "body": [
-      "switch (${1:expression}) {",
-      "\t${2:condition} { $0; break }",
-      "\tDefault {}",
+      "switch (${1:\\$value}) {",
+      "\t${2:'value'} { $0; break }",
+      "\tdefault {}",
       "}"
     ],
     "description": "Switch statement"
@@ -116,11 +116,10 @@
       "\t$0",
       "}",
       "catch {",
-      "\t# Exception is stored in the automatic variable \\$_",
-      "\t",
+      "\tthrow",
       "}"
     ],
-    "description": "Try catch"
+    "description": "Catch and rethrow a terminating error"
   },
   "Try catch finally": {
     "prefix": "trycf",
@@ -129,14 +128,13 @@
       "\t$0",
       "}",
       "catch {",
-      "\t# Exception is stored in the automatic variable \\$_",
-      "\t",
+      "\tthrow",
       "}",
       "finally {",
       "\t",
       "}"
     ],
-    "description": "Try catch finally"
+    "description": "Catch and rethrow a terminating error with a cleanup block"
   },
   "Try finally": {
     "prefix": "tryf",
@@ -153,7 +151,7 @@
   "While loop": {
     "prefix": "while",
     "body": [
-      "while (${1:expression}) {",
+      "while (${1:\\$condition}) {",
       "\t$0",
       "}"
     ],
@@ -180,7 +178,7 @@
   "Method": {
     "prefix": "meth",
     "body": [
-      "[${1:return_type}] ${2:name}() {",
+      "[${1:void}] ${2:name}() {",
       "\t$0",
       "}"
     ],
@@ -203,7 +201,7 @@
   "Function": {
     "prefix": "func",
     "body": [
-      "function ${1:name}() {",
+      "function ${1:Get-Thing} {",
       "\t$0",
       "}"
     ],
@@ -214,21 +212,20 @@
     "body": [
       "<#",
       ".SYNOPSIS",
-      "\tShort description",
+      "\t${5:Describe what this function does.}",
       ".DESCRIPTION",
-      "\tLong description",
+      "\t${6:Add details about the function.}",
+      ".PARAMETER ${4:InputObject}",
+      "\t${7:Describe the input.}",
       ".EXAMPLE",
-      "\tExample of how to use this cmdlet",
-      ".EXAMPLE",
-      "\tAnother example of how to use this cmdlet",
+      "\t${1:Get}-${2:Thing} -${4:InputObject} 'example'",
       "#>",
-      "function ${1:verb}-${2:noun} {",
+      "function ${1:Get}-${2:Thing} {",
       "\t[CmdletBinding()]",
-      "\t[OutputType([${3:type}])]",
+      "\t[OutputType([${3:object}])]",
       "\tparam(",
-      "\t\t[Parameter(Mandatory=\\$true)]",
-      "\t\t[string]",
-      "\t\t$${4:parameter_name}",
+      "\t\t[Parameter(Mandatory, ValueFromPipeline)]",
+      "\t\t[string] \\$${4:InputObject}",
       "\t)",
       "\t",
       "\tbegin {",
@@ -242,45 +239,147 @@
       "\t}",
       "}"
     ],
-    "description": "Advanced function"
+    "description": "Advanced function with help and a pipeline parameter"
   },
   "Help": {
     "prefix": "help",
     "body": [
       "<#",
       ".SYNOPSIS",
-      "\tShort description",
+      "\t${1:Describe what this command does.}",
       ".DESCRIPTION",
-      "\tLong description",
-      ".PARAMETER Path",
-      "\tSpecifies a path to one or more locations.",
-      ".PARAMETER LiteralPath",
-      "\tSpecifies a path to one or more locations. Unlike Path, the value of LiteralPath is used exactly as it",
-      "\tis typed. No characters are interpreted as wildcards. If the path includes escape characters, enclose",
-      "\tit in single quotation marks. Single quotation marks tell Windows PowerShell not to interpret any",
-      "\tcharacters as escape sequences.",
-      ".PARAMETER InputObject",
-      "\tSpecifies the object to be processed.  You can also pipe the objects to this command.",
+      "\t${2:Add details about the command.}",
+      ".PARAMETER ${3:Name}",
+      "\t${4:Describe this parameter.}",
       ".EXAMPLE",
-      "\tPS>",
-      "\tExample of how to use this cmdlet",
-      ".EXAMPLE",
-      "\tPS>",
-      "\tAnother example of how to use this cmdlet",
-      ".INPUTS",
-      "\tInputs to this cmdlet (if any)",
-      ".OUTPUTS",
-      "\tOutput from this cmdlet (if any)",
-      ".NOTES",
-      "\tGeneral notes",
-      ".COMPONENT",
-      "\tThe component this cmdlet belongs to",
-      ".ROLE",
-      "\tThe role this cmdlet belongs to",
-      ".FUNCTIONALITY",
-      "\tThe functionality that best describes this cmdlet",
-      "#>"
+      "\t${5:Get-Thing -Name 'example'}",
+      "#>$0"
     ],
-    "description": "Help comment block"
+    "description": "Comment-based help for a script or function"
+  },
+  "Advanced script file": {
+    "prefix": "ps-script",
+    "isFileTemplate": true,
+    "body": [
+      "<#",
+      ".SYNOPSIS",
+      "\t${1:Describe what this script does.}",
+      ".PARAMETER ${2:Path}",
+      "\t${3:Describe the input path.}",
+      "#>",
+      "[CmdletBinding()]",
+      "param(",
+      "\t[Parameter(Mandatory)]",
+      "\t[string] \\$${2:Path}",
+      ")",
+      "",
+      "$0"
+    ],
+    "description": "Fill a file with an advanced script and a required parameter"
+  },
+  "Filter a pipeline": {
+    "prefix": "ps-filter",
+    "body": [
+      "\\$${1:items} | Where-Object { \\$_.${2:Name} -eq ${3:'value'} }$0"
+    ],
+    "description": "Filter pipeline input by a property value"
+  },
+  "Map a pipeline": {
+    "prefix": "ps-map",
+    "body": [
+      "\\$${1:items} | ForEach-Object {",
+      "\t\\$${2:item} = \\$_",
+      "\t$0",
+      "}"
+    ],
+    "description": "Process each pipeline input object"
+  },
+  "Process a pipeline in parallel": {
+    "prefix": "ps-parallel",
+    "body": [
+      "\\$${1:items} | ForEach-Object -Parallel {",
+      "\t\\$${2:item} = \\$_",
+      "\t$0",
+      "} -ThrottleLimit ${3:5}"
+    ],
+    "description": "Process pipeline input in parallel (PowerShell 7 or later)"
+  },
+  "Custom object": {
+    "prefix": "ps-object",
+    "body": [
+      "[PSCustomObject]@{",
+      "\t${1:Name} = ${2:'value'}",
+      "\t$0",
+      "}"
+    ],
+    "description": "Build an object with named properties"
+  },
+  "Splat command parameters": {
+    "prefix": "ps-splat",
+    "body": [
+      "\\$${1:params} = @{",
+      "\t${2:LiteralPath} = ${3:'.'}",
+      "}",
+      "${4:Get-ChildItem} @${1:params}$0"
+    ],
+    "description": "Pass a hashtable of named parameters to a command"
+  },
+  "Read JSON from a file": {
+    "prefix": "ps-json-read",
+    "body": [
+      "Get-Content -LiteralPath ${1:'input.json'} -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop$0"
+    ],
+    "description": "Read and parse a JSON file"
+  },
+  "Write JSON to a file": {
+    "prefix": "ps-json-write",
+    "body": [
+      "ConvertTo-Json -InputObject \\$${1:data} -Depth ${2:10} -ErrorAction Stop |",
+      "\tSet-Content -LiteralPath ${3:'output.json'} -Encoding utf8 -ErrorAction Stop$0"
+    ],
+    "description": "Serialize an object to JSON and replace the output file"
+  },
+  "Pester test file": {
+    "prefix": "ps-pester",
+    "isFileTemplate": true,
+    "body": [
+      "#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }",
+      "",
+      "Describe '${1:Subject}' {",
+      "\tIt '${2:returns the expected result}' {",
+      "\t\t\\$actual = ${3:\\$null}",
+      "\t\t\\$actual | Should -Be ${4:'expected result'}$0",
+      "\t}",
+      "}"
+    ],
+    "description": "Fill a .Tests.ps1 file with a Pester 5 suite and an assertion"
+  },
+  "Pester Describe block": {
+    "prefix": "ps-describe",
+    "body": [
+      "Describe '${1:Subject}' {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Group related Pester tests"
+  },
+  "Pester BeforeAll block": {
+    "prefix": "ps-beforeall",
+    "body": [
+      "BeforeAll {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Run Pester setup once before tests in the current block"
+  },
+  "Pester It block": {
+    "prefix": "ps-it",
+    "body": [
+      "It '${1:returns the expected result}' {",
+      "\t\\$actual = ${2:\\$null}",
+      "\t\\$actual | Should -Be ${3:'expected result'}$0",
+      "}"
+    ],
+    "description": "Add a Pester test with a result assertion"
   }
 }
